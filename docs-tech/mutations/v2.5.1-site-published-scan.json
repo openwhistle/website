@@ -1,0 +1,16 @@
+{
+ "test_groups": {
+  "PINS": [
+   "tests/test_build_pins.py"
+  ]
+ },
+ "mutations": [
+  {
+   "id": "PUBLISHED-SCAN-ON-PR",
+   "file": ".github/workflows/security.yml",
+   "old": "    if: github.event_name != 'pull_request'\n",
+   "new": "",
+   "tests": "PINS"
+  }
+ ]
+}

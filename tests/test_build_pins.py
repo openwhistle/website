@@ -133,6 +133,9 @@ def test_security_workflow_audits_dependencies_and_the_image() -> None:
         assert f"npm audit --prefix {Path(lock).parent.as_posix()} " in wf, lock
     pinned = re.search(r"aquasecurity/trivy-action@[0-9a-f]{40}", wf)
     assert pinned, "trivy action not pinned by digest"
+    # The published :latest predates any PR, so scanning it there blocks the PR that fixes it.
+    image_job = wf.split("\n  image:\n", 1)[1]
+    assert "if: github.event_name != 'pull_request'" in image_job
 
 
 def test_final_stage_upgrades_its_alpine_packages() -> None:
