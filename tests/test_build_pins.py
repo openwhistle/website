@@ -133,3 +133,9 @@ def test_security_workflow_audits_dependencies_and_the_image() -> None:
         assert f"npm audit --prefix {Path(lock).parent.as_posix()} " in wf, lock
     pinned = re.search(r"aquasecurity/trivy-action@[0-9a-f]{40}", wf)
     assert pinned, "trivy action not pinned by digest"
+
+
+def test_final_stage_upgrades_its_alpine_packages() -> None:
+    """The base digest's packages lag Alpine: musl and zlib HIGH CVEs, 2026-11-30."""
+    final = (ROOT / "website" / "Dockerfile").read_text().split("nginx-unprivileged", 1)[1]
+    assert re.search(r"^RUN apk upgrade --no-cache$", final, re.M)

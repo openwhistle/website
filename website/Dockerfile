@@ -19,10 +19,13 @@ RUN git config --global --add safe.directory /src \
     && python scripts/build_site.py --out /out/site \
     && python scripts/package_site.py /out/site /out/redirects.map
 
-FROM docker.io/nginxinc/nginx-unprivileged:alpine@sha256:b9241c6e7b8e9a862f129d8d4199ab64b10390949a78bdd5603379b32c844083
+FROM docker.io/nginxinc/nginx-unprivileged:alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
 USER root
 # nginx.conf loads no dynamic module and nothing runs curl; both only carry libs with CVEs (tiff via
 # image-filter, brotli-libs via libcurl and freetype). Trivy flagged curl and brotli-libs on 2026-10-27.
+# The base digest's own packages lag Alpine: on 2026-11-30 its newest build still had musl 1.2.6-r2 and
+# zlib 1.3.2-r0, two HIGH CVEs Alpine had fixed. Upgrade them in the image instead of waiting on upstream.
+RUN apk upgrade --no-cache
 RUN apk del --no-cache nginx-module-geoip nginx-module-image-filter nginx-module-njs nginx-module-xslt curl \
     && rm -f /etc/nginx/conf.d/default.conf && rm -rf /usr/share/nginx/html/*
 COPY website/nginx.conf /etc/nginx/nginx.conf
