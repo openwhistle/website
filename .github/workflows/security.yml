@@ -34,6 +34,9 @@ jobs:
 
   image:
     name: Trivy (published image)
+    # Not on pull requests: :latest is the image of the previous main, so a PR that fixes it
+    # stays red until it is merged (#36). website-image.yml's test job scans the PR's own build.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
