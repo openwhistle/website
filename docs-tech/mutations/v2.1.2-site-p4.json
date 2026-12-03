@@ -312,8 +312,8 @@
   {
    "id": "DIGEST-WEBSITE-NGINX",
    "file": "website/Dockerfile",
-   "old": "nginx-unprivileged:alpine@sha256:b9241c6e7b8e9a862f129d8d4199ab64b10390949a78bdd5603379b32c844083",
-   "new": "nginx-unprivileged:alpine",
+   "old": "nginx-unprivileged:alpine@sha256:",
+   "new": "nginx-unprivileged:alpine@sha1:",
    "tests": "PINS"
   },
   {
