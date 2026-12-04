@@ -1,0 +1,28 @@
+name: TEMP host reachability diagnosis
+
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Probe
+        run: |
+          curl -s -m 10 https://api.ipify.org; echo " = runner IPv4"
+          for host in www.bafin.de www.gesetze-im-internet.de www.bundesjustizamt.de github.com; do
+            echo "=== $host"
+            getent ahosts "$host" | awk '{print $1}' | sort -u | tr '\n' ' '; echo
+            for fam in -4 -6; do
+              for ua in "openwhistle-link-check (+https://openwhistle.net)" "Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0"; do
+                curl $fam -s -o /dev/null -m 25 -A "$ua" \
+                  -w "$fam ua=${ua:0:12} code=%{http_code} dns=%{time_namelookup} tcp=%{time_connect} tls=%{time_appconnect} total=%{time_total} ip=%{remote_ip}\n" \
+                  "https://$host/" || echo "$fam ua=${ua:0:12} curl exit $?"
+              done
+            done
+            timeout 8 bash -c "</dev/tcp/$host/443" && echo "tcp/443 open" || echo "tcp/443 no connect ($?)"
+            timeout 8 bash -c "</dev/tcp/$host/80" && echo "tcp/80 open" || echo "tcp/80 no connect ($?)"
+          done
