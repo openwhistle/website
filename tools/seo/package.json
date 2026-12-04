@@ -11,7 +11,7 @@
   },
   "optionalDependencies": {
     "lighthouse": "13.5.0",
-    "chrome-launcher": "1.2.2"
+    "chrome-launcher": "1.2.3"
   },
   "engines": {
     "node": ">=20"
