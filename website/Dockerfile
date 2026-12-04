@@ -1,6 +1,6 @@
 # openwhistle.net (docs-tech/specs/2026-10-09-website-p4-design.md). Build: docker build -f website/Dockerfile .
 # The site is built once on the build platform; the per-architecture stage only copies files.
-FROM --platform=$BUILDPLATFORM python:3.14-slim@sha256:f85c5697265c178cc6887276c55fe16cf3d14ca35c3df6a5eab3b360534a55d2 AS site
+FROM --platform=$BUILDPLATFORM python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS site
 COPY --from=ghcr.io/astral-sh/uv:0.12.24@sha256:3af4716e991d6956a41e573eab705d0ee08500cd829ed30293eb8472f372c65a /uv /usr/local/bin/uv
 # git: the sitemap's lastmod is each source's last commit (scripts/build_site.py lastmod()).
 RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
