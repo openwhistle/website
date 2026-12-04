@@ -56,7 +56,7 @@ jobs:
           python-version: "3.14"
 
       - name: Install uv
-        run: pip install uv==0.12.24
+        run: pip install uv==0.13.12
 
       - name: Install the test tools
         run: |

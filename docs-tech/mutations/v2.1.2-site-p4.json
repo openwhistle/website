@@ -138,8 +138,8 @@
   {
    "id": "UV-PIN-WEBSITE",
    "file": "website/Dockerfile",
-   "old": "uv:0.12.24@",
-   "new": "uv:0.12.23@",
+   "old": "uv:0.13.12@",
+   "new": "uv:0.13.11@",
    "tests": "PINS"
   },
   {
