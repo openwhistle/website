@@ -110,7 +110,11 @@ def test_the_browser_tests_cannot_skip_in_the_website_job() -> None:
     step = next(
         s for s in JOBS["test"]["steps"] if s.get("name") == "Browser tests against the container"
     )
-    assert step["env"] == {"WEBSITE_URL": "http://127.0.0.1:8080", "WEBSITE_REQUIRED": "1"}
+    assert step["env"] == {
+        "OW_APP_SOURCE": "${{ steps.release.outputs.dir }}",
+        "WEBSITE_URL": "http://127.0.0.1:8080",
+        "WEBSITE_REQUIRED": "1",
+    }
 
 
 def test_the_browser_suite_fails_instead_of_skipping_when_required() -> None:
