@@ -7,7 +7,7 @@ Builds the site into a temporary directory, collects every http(s) href that
 leaves openwhistle.net and GETs each once, with one retry after 5 s. Exit 1
 lists the broken ones: no connection, 404, 410, 5xx. 401, 403 and 429 mean a
 host that refuses robots, not a dead link: printed as unverifiable, never fatal;
-so is no connection to a host in RUNNER_BLOCKED.
+so is no connection to a host in RUNNER_BLOCKED, until that entry's review date.
 Run weekly by .github/workflows/links.yml, which opens an issue on failure.
 """
 
@@ -19,6 +19,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -28,9 +29,14 @@ import build_site  # noqa: E402
 HOST = urlsplit(build_site._yaml(build_site.DOCS / "_data" / "site.yml")["base_url"]).netloc
 USER_AGENT = "openwhistle-link-check (+https://openwhistle.net)"
 UNVERIFIABLE = {401, 403, 429}
-# Hosts that time out from GitHub's runners but answer elsewhere: their silence is the runner's,
-# not a dead link. gesetze-im-internet.de: timed out twice on 2026-10-09, 200 from Germany.
-RUNNER_BLOCKED = {"www.gesetze-im-internet.de"}
+# Hosts that drop some GitHub runner addresses at the network level (no TCP or TLS answer, the
+# same for any User-Agent) but answer 200 from Germany: their silence is the runner's, not a dead
+# link. Measured 2026-12-04 from 8 runners: gesetze-im-internet.de silent on 7, bafin.de on 4.
+# Each entry ends on its date; after that the host counts again and a red run forces a re-check.
+RUNNER_BLOCKED = {
+    "www.gesetze-im-internet.de": date(2027, 3, 1),
+    "www.bafin.de": date(2027, 3, 1),
+}
 
 
 def collect(site: Path, host: str = HOST) -> dict[str, list[str]]:
@@ -49,9 +55,10 @@ def collect(site: Path, host: str = HOST) -> dict[str, list[str]]:
     return found
 
 
-def classify(status: int | None, host: str = "") -> str:
+def classify(status: int | None, host: str = "", today: date | None = None) -> str:
     """None is no connection at all."""
-    if status in UNVERIFIABLE or (status is None and host in RUNNER_BLOCKED):
+    blocked = host in RUNNER_BLOCKED and (today or date.today()) <= RUNNER_BLOCKED[host]
+    if status in UNVERIFIABLE or (status is None and blocked):
         return "unverifiable"
     if status is None or status in (404, 410) or status >= 500:
         return "broken"
