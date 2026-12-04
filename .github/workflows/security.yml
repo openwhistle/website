@@ -23,7 +23,7 @@ jobs:
         with:
           python-version: "3.14"
       - name: Install uv
-        run: pip install uv==0.12.24
+        run: pip install uv==0.13.12
       - name: Audit every locked dependency (the site build and the test tools)
         run: |
           uv export --frozen --all-extras --all-groups --no-emit-project -o /tmp/requirements.txt
