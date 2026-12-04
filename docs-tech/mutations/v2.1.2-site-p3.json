@@ -861,7 +861,7 @@
   {
    "id": "LINKS-BLOCKED-HOST-BROKEN",
    "file": "scripts/check_external_links.py",
-   "old": " or (status is None and host in RUNNER_BLOCKED)",
+   "old": " or (status is None and blocked)",
    "new": "",
    "tests": "LINKS"
   },
