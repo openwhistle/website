@@ -174,13 +174,44 @@ def test_a_report_of_every_link_twice_still_opens_an_issue(tmp_path: Path) -> No
     body = tmp_path / "body"
     gh = tmp_path / "gh"
     gh.write_text(
-        '#!/bin/bash\n[ "$2" = list ] && { echo 0; exit 0; }\n'
+        '#!/bin/bash\n[ "$2" = list ] && exit 0\n'
         f'while [ $# -gt 0 ]; do [ "$1" = --body ] && printf %s "$2" > {body}; shift; done\n'
     )
     gh.chmod(0o755)
     line = "broken: https://example.org/{} (no connection) on /en/\n"
     report = "".join(line.format(i) for i in range(2000))
-    env = {"PATH": f"{tmp_path}:/usr/bin:/bin", "REPORT": report + "\nBroken:\nlast line"}
+    env = {
+        "PATH": f"{tmp_path}:/usr/bin:/bin",
+        "CHECK": "failure",
+        "REPORT": report + "\nBroken:\nlast line",
+    }
     subprocess.run(["bash", "-e", "-c", step["run"]], env=env, check=True)  # noqa: S603, S607
     text = body.read_text()
     assert 0 < len(text) <= 65536 and text.endswith("last line")
+
+
+@pytest.mark.parametrize(
+    ("check", "listed", "expected"),
+    [
+        ("success", "35", "issue close 35"),
+        ("success", "", ""),
+        ("failure", "35", ""),
+        ("failure", "", "issue create --title"),
+    ],
+)
+def test_a_green_run_closes_the_issue_and_a_red_one_opens_at_most_one(
+    tmp_path: Path, check: str, listed: str, expected: str
+) -> None:
+    jobs = yaml.safe_load((ROOT / ".github" / "workflows" / "links.yml").read_text())["jobs"]
+    (step,) = jobs["issue"]["steps"]
+    calls = tmp_path / "calls"
+    gh = tmp_path / "gh"
+    gh.write_text(
+        f'#!/bin/bash\n[ "$2" = list ] && {{ printf %s "{listed}"; exit 0; }}\n'
+        f'echo "$1 $2 $3" >> {calls}\n'
+    )
+    gh.chmod(0o755)
+    env = {"PATH": f"{tmp_path}:/usr/bin:/bin", "CHECK": check, "REPORT": "r"}
+    subprocess.run(["bash", "-e", "-c", step["run"]], env=env, check=True)  # noqa: S603, S607
+    made = calls.read_text().strip() if calls.exists() else ""
+    assert made == expected, made

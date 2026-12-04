@@ -60,24 +60,34 @@ jobs:
         run: exit 1
 
   # The only job with a write token, and only on the weekly run: no checkout, no code of ours.
+  # A red check opens the issue (one at a time), a green one closes it again.
   issue:
     needs: links
-    if: failure() && github.event_name == 'schedule' && needs.links.outputs.check == 'failure'
+    if: >-
+      always() && github.event_name == 'schedule'
+      && contains(fromJSON('["success", "failure"]'), needs.links.outputs.check)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       issues: write
     steps:
-      - name: Open an issue
+      - name: Open or close the issue
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          CHECK: ${{ needs.links.outputs.check }}
           REPORT: ${{ needs.links.outputs.report }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           title="External links broken on openwhistle.net"
           # author: anyone may open an issue with this title, and an open one silences this job.
-          open=$(gh issue list --state open --search "in:title \"$title\" author:app/github-actions" --json number --jq length)
+          number=$(gh issue list --state open --search "in:title \"$title\" author:app/github-actions" \
+            --json number --jq '.[0].number // empty')
+          if [ "$CHECK" = success ]; then
+            if [ -n "$number" ]; then gh issue close "$number" --comment "Every link answers again: $RUN_URL"; fi
+            exit 0
+          fi
           # An issue body holds 65,536 characters; a runner outage lists every link twice (~80 kB),
           # and an oversized body opened no issue at all. The tail keeps the summary and "Broken:".
           body=$(printf '%s' "$REPORT" | tail -c 60000)
-          if [ "$open" = 0 ]; then gh issue create --title "$title" --body "$body"; fi
+          if [ -z "$number" ]; then gh issue create --title "$title" --body "$body"; fi
