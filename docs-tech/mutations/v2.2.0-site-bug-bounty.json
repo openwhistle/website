@@ -178,7 +178,7 @@
   {
    "id": "PIN-PYTHON-PATCH",
    "file": "website/Dockerfile",
-   "old": "python:3.14-slim@",
+   "old": "python:3.15-slim@",
    "new": "python:3.15.1-slim@",
    "tests": "PINS"
   },
