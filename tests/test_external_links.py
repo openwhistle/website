@@ -5,6 +5,7 @@ from __future__ import annotations
 import http.client
 import importlib.util
 import subprocess
+from datetime import timedelta
 from pathlib import Path
 from types import ModuleType
 
@@ -66,6 +67,13 @@ def test_a_host_that_blocks_the_runner_is_unverifiable_only_without_an_answer() 
     assert C.classify(None, blocked) == "unverifiable"
     assert C.classify(404, blocked) == "broken"
     assert C.classify(None, "example.org") == "broken"
+
+
+@pytest.mark.parametrize("host", ["www.gesetze-im-internet.de", "www.bafin.de"])
+def test_a_runner_block_exemption_ends_on_its_date(host: str) -> None:
+    until = C.RUNNER_BLOCKED[host]
+    assert C.classify(None, host, today=until) == "unverifiable"
+    assert C.classify(None, host, today=until + timedelta(days=1)) == "broken"
 
 
 def test_a_failure_is_retried_once(monkeypatch: pytest.MonkeyPatch) -> None:
