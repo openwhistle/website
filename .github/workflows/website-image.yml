@@ -123,6 +123,9 @@ jobs:
 
       - name: Browser tests against the container
         env:
+          # The site it builds to compare with comes from the pinned release; without it the build
+          # asked the GitHub API with no token (60 an hour per runner IP) and PR runs hit the limit.
+          OW_APP_SOURCE: ${{ steps.release.outputs.dir }}
           WEBSITE_URL: http://127.0.0.1:8080
           WEBSITE_REQUIRED: "1" # the step against the built site collects this file too, without a container
         run: pytest tests/e2e/test_site_container.py -m e2e --browser chromium -q --no-cov -p no:cacheprovider
