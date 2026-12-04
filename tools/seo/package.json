@@ -7,7 +7,7 @@
     "test": "node --test"
   },
   "dependencies": {
-    "yoastseo": "3.6.0"
+    "yoastseo": "3.7.0"
   },
   "optionalDependencies": {
     "lighthouse": "13.5.0",
