@@ -475,8 +475,8 @@
   {
    "id": "CSP-THEME-HASH-LIVE",
    "file": "website/nginx.conf",
-   "old": "'sha256-aTVT2yTZj8X3C8V1QPnib4HTXa5Npxc/Hah1pqj89gY=' 'sha256-V29hLe3WV/jChb7JJqgWgSXXtSrfjeye+kxAdKytOPU='; style-src",
-   "new": "'sha256-bTVT2yTZj8X3C8V1QPnib4HTXa5Npxc/Hah1pqj89gY=' 'sha256-V29hLe3WV/jChb7JJqgWgSXXtSrfjeye+kxAdKytOPU='; style-src",
+   "old": "'sha256-aTVT2yTZj8X3C8V1QPnib4HTXa5Npxc/Hah1pqj89gY=' 'sha256-V29hLe3WV/jChb7JJqgWgSXXtSrfjeye+kxAdKytOPU=' https://static.cloudflareinsights.com; style-src",
+   "new": "'sha256-bTVT2yTZj8X3C8V1QPnib4HTXa5Npxc/Hah1pqj89gY=' 'sha256-V29hLe3WV/jChb7JJqgWgSXXtSrfjeye+kxAdKytOPU=' https://static.cloudflareinsights.com; style-src",
    "red": "tests/e2e/test_site_container.py::test_no_page_breaks_its_csp"
   },
   {
