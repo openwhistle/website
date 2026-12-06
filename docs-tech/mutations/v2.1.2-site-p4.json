@@ -138,8 +138,8 @@
   {
    "id": "UV-PIN-WEBSITE",
    "file": "website/Dockerfile",
-   "old": "uv:0.13.12@",
-   "new": "uv:0.13.11@",
+   "old": "ghcr.io/astral-sh/uv:",
+   "new": "ghcr.io/astral-sh/uv:0.0.",
    "tests": "PINS"
   },
   {

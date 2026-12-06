@@ -57,8 +57,8 @@
     {
       "id": "COPY-FROM-UNPINNED",
       "file": "website/Dockerfile",
-      "old": "uv:0.13.12@sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb /uv",
-      "new": "uv:0.13.12 /uv",
+      "old": "COPY --from=ghcr.io/astral-sh/uv:",
+      "new": "COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv\n# was: COPY --from=ghcr.io/astral-sh/uv:",
       "tests": "PINS"
     },
     {
