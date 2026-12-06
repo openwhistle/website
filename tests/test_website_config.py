@@ -57,8 +57,9 @@ def test_only_the_docs_may_compile_wasm() -> None:
 
 # Each policy without its hashes, source for source (the spec's two policies, R11's data: fonts).
 _POLICY = (
-    "default-src 'none'; script-src 'self'{wasm}; style-src 'self'; img-src 'self'; "
-    "font-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; "
+    "default-src 'none'; script-src 'self'{wasm} https://static.cloudflareinsights.com; "
+    "style-src 'self'; img-src 'self'; font-src 'self' data:; "
+    "connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; form-action 'none'; "
     "frame-ancestors 'none'; upgrade-insecure-requests"
 )
 EXPECTED_CSP = {"site": _POLICY.format(wasm=""), "docs": _POLICY.format(wasm=" 'wasm-unsafe-eval'")}

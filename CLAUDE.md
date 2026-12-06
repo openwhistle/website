@@ -12,7 +12,8 @@ wdk-ansible, digest-pinned, cosign-verified).
 - `CONTRIBUTING.md`, section "Documentation", is binding for every documentation change.
 - `docs/` is published, `docs-tech/` never (`test_the_technical_docs_are_not_published`).
 - All HTML in `docs/` uses the self-hosted fonts from `docs/_fonts` (inlined by the build) — never Google Fonts or
-  any other font CDN. The published site makes no third-party request.
+  any other font CDN. The site's own pages load nothing from a third-party host; the CSP admits only the
+  Cloudflare Web Analytics beacon, which Cloudflare injects at the edge (operator decision, 2026-12-06).
 - No personal data in the repository, its history or the image. The operator's address is mounted into the
   container only (`docs-tech/website-image.md`); `OW_PRIVATE_STRINGS` arms the leak guard.
 - Commit messages never mention Claude Code.
