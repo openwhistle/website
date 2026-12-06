@@ -188,6 +188,13 @@ groups:
       network. Never sent to a visitor already on the onion service itself. See <a href="/en/docs/onion/">Offering
       an onion address</a>.
     default: —
+  - name: CLOUDFLARE_WEB_ANALYTICS
+    need: optional
+    description: <code>true</code> only behind Cloudflare with Web Analytics switched on. Cloudflare injects its
+      beacon into every page; the Content-Security-Policy then admits it (<code>static.cloudflareinsights.com</code>
+      in <code>script-src</code>, <code>cloudflareinsights.com</code> in <code>connect-src</code>). Off, the
+      policy names no third-party host.
+    default: <code>false</code>
   - name: LOG_LEVEL
     need: optional
     description: 'Logging verbosity. Accepted values: <code>DEBUG</code>, <code>INFO</code>, <code>WARNING</code>,
