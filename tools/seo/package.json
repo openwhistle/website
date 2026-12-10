@@ -10,7 +10,7 @@
     "yoastseo": "3.7.0"
   },
   "optionalDependencies": {
-    "lighthouse": "13.7.0",
+    "lighthouse": "13.8.0",
     "chrome-launcher": "1.2.3"
   },
   "engines": {
