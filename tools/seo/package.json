@@ -17,6 +17,6 @@
     "node": ">=20"
   },
   "overrides": {
-    "@babel/runtime": "7.29.17"
+    "@babel/runtime": "7.29.19"
   }
 }
